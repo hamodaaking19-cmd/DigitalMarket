@@ -118,7 +118,7 @@ export default function CheckoutPage() {
             </form>
           )}
         </div>
-      </main>
+      </div>
     </main>
   );
 }
