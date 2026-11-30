@@ -8,12 +8,11 @@ export const metadata: Metadata = {
 };
 
 export default function CartPage() {
-  const [items, setItems] = useState<(string | undefined)[]>([]);
+  const [items, setItems] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [user, setUser] = useState<string | null>(null);
 
-  // Get current user
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user?.id) {
@@ -22,11 +21,14 @@ export default function CartPage() {
     });
   }, []);
 
-  // Load cart from localStorage or session
   useEffect(() => {
     const stored = typeof window !== "undefined" ? localStorage.getItem("jahez_cart") : null;
     if (stored) {
-      setItems(JSON.parse(stored));
+      try {
+        setItems(JSON.parse(stored));
+      } catch {
+        setItems([]);
+      }
     }
     setLoading(false);
   }, []);
@@ -52,10 +54,7 @@ export default function CartPage() {
     setItems([]);
   };
 
-  const total = items.reduce((sum, productId) => {
-    // In a real app, we'd fetch product details to get the price
-    return sum + 29; // Default price for demo
-  }, 0);
+  const total = items.reduce((sum) => sum + 29, 0);
 
   if (loading) {
     return (
@@ -64,20 +63,8 @@ export default function CartPage() {
           <div className="text-center">
             <div className="spinner w-16 h-16 mx-auto mb-4">
               <svg className="w-8 h-8 text-primary animate-spin" viewBox="0 0 24 24">
-                <path
-                  className="opacity-75"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={4}
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12s5.373 12 12 12a8 8 0 01-8 8z"
-                />
-                <path
-                  className="opacity-75"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={4"
-                  d="M12 4a4 4 0 00-4 4v.5c0 .246.198.5 .436.5h.5a4.5 4.5 0 010 1H5.936c.307 0 .52.25.48.5l-.283 2.016A11.033 11.033 0 013 15.5V19a4 4 0 004 4h6a4 4 0 004-4v-.5a4.5 4.5 0 011.664-.328l2.88-4A11.026 11.026 0 0121 12a11.026 11.026 0 01-7.732-3.728-5.002 5.002 0 00-4.519 1.268l2.88 4z"
-                />
+                <path className="opacity-75" fill="none" stroke="currentColor" strokeWidth={4} d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12s5.373 12 12 12a8 8 0 01-8 8z" />
+                <path className="opacity-75" fill="none" stroke="currentColor" strokeWidth={4} d="M12 4a4 4 0 00-4 4v.5c0 .246.198.5 .436.5h.5a4.5 4.5 0 010 1H5.936c.307 0 .52.25.48.5l-.283 2.016A11.033 11.033 0 013 15.5V19a4 4 0 004 4h6a4 4 0 004-4v-.5a4.5 4.5 0 011.664-.328l2.88-4A11.026 11.026 0 0121 12a11.026 11.026 0 01-7.732-3.728-5.002 5.002 0 00-4.519 1.268l2.88 4z" />
               </svg>
             </div>
             <p className="text-muted-foreground">Loading cart...</p>
@@ -110,10 +97,7 @@ export default function CartPage() {
           ) : (
             <div className="space-y-4">
               {items.map((productId, index) => (
-                <div
-                  key={index}
-                  className="p-4 bg-primary/5 rounded-lg border border-primary"
-                >
+                <div key={index} className="p-4 bg-primary/5 rounded-lg border border-primary">
                   <p className="text-sm text-muted-foreground">Product {productId}</p>
                   <button
                     onClick={() => removeFromCart(productId)}

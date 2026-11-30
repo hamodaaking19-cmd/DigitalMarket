@@ -12,11 +12,9 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      // Redirect to home or dashboard after successful auth
       return NextResponse.redirect(new URL("/", request.url));
     }
   }
 
-  // If there's an error, show it
   return NextResponse.redirect(new URL("/login", request.url));
 }
