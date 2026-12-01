@@ -1,3 +1,4 @@
+'use client';
 import Metadata from "@/layout";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
